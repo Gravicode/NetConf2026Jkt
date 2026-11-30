@@ -424,3 +424,11 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# ---- NetConf2026Jkt ----
+# App.config berisi API key (pakai Demo/App.config.example sebagai contoh)
+App.config
+*.dll.config
+# data runtime demo
+**/memories/
+**/images/

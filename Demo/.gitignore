@@ -1,0 +1,4 @@
+bin/
+obj/
+# Berisi API key, jangan di-commit
+App.config

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contoh: salin menjadi App.config lalu isi API key -->
+<configuration>
+  <appSettings>
+
+    <!-- Model default saat aplikasi dibuka (format: Provider / Model) -->
+    <add key="DefaultModel" value="Azure / gpt-5.6-luna" />
+
+    <!-- Azure OpenAI (endpoint v1, kompatibel OpenAI SDK) -->
+    <add key="Azure.Endpoint" value="https://NAMA-RESOURCE.openai.azure.com/openai/v1/" />
+    <add key="Azure.ApiKey" value="ISI_API_KEY" />
+    <add key="Azure.Models" value="gpt-5.6-luna,gpt-5-mini" />
+
+    <!-- DeepSeek (OpenAI-compatible) -->
+    <add key="DeepSeek.Endpoint" value="https://api.deepseek.com/v1/" />
+    <add key="DeepSeek.ApiKey" value="ISI_API_KEY" />
+    <add key="DeepSeek.Models" value="deepseek-v4-flash,deepseek-v4-flash-vision-exp" />
+
+    <!-- Anthropic Claude (OpenAI-compatible endpoint) -->
+    <add key="Anthropic.Endpoint" value="https://api.anthropic.com/v1/" />
+    <add key="Anthropic.ApiKey" value="ISI_API_KEY" />
+    <add key="Anthropic.WorkspaceId" value="ISI_WORKSPACE_ID" />
+    <add key="Anthropic.Models" value="claude-sonnet-5-5,claude-opus-5-5" />
+
+    <!-- Tavily: web search untuk tool calling ke internet -->
+    <add key="Tavily.ApiKey" value="ISI_API_KEY" />
+
+    <!-- MAI-Image: generator gambar -->
+    <add key="Image.Endpoint" value="https://NAMA-RESOURCE.services.ai.azure.com/mai/v1/images/generations?api-version=preview" />
+    <add key="Image.ApiKey" value="ISI_API_KEY" />
+    <add key="Image.Model" value="MAI-Image-2.6-Flash" />
+
+    <!-- Compaction: ringkas otomatis saat konteks > 80% dari nilai ini -->
+    <add key="Context.MaxTokens" value="12000" />
+
+    <!-- Minta konfirmasi sebelum menjalankan command shell / menghapus file -->
+    <add key="Shell.RequireApproval" value="true" />
+
+    <!-- Folder skill (Claude / Codex), dipisah titik koma -->
+    <add key="Skills.Folders" value="%USERPROFILE%\.claude\skills;%USERPROFILE%\.codex\skills" />
+  </appSettings>
+</configuration>
