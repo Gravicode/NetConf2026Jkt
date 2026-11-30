@@ -432,3 +432,6 @@ App.config
 # data runtime demo
 **/memories/
 **/images/
+
+# Backup deck lokal
+*(backup *).pptx
