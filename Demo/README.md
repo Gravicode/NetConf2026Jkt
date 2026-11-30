@@ -22,7 +22,7 @@ Setiap fitur ditandai dengan `#region Fitur: ...` di source code.
 | Sub-agents: researcher, coder, designer | `Program.cs` → *Agent & sub-agents* |
 | Memories per session id (`memories/<id>.md`) | `Memory.cs` |
 | Skills dari `~/.claude/skills` & `~/.codex/skills` | `Skills.cs` |
-| MCP dari `mcp.json` di samping executable | `Mcp.cs`, `mcp.json` |
+| MCP dari `mcp.json` di samping executable (nama tool otomatis jadi `<server>_<tool>` agar tidak bentrok) | `Mcp.cs`, `mcp.json` |
 | Log/status (tool call, memory, compaction, sub-agent) | `Ui.cs` (Spectre.Console) |
 | Konfigurasi model & API key | `Config.cs`, `App.config` |
 

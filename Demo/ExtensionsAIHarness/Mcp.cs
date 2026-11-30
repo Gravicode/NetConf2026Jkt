@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Client;
 using Spectre.Console;
@@ -22,11 +23,14 @@ static class Mcp
 
     static string ConfigPath => Path.Combine(AppContext.BaseDirectory, "mcp.json");
 
+    static readonly HashSet<string> usedNames = [];
+
     public static async Task ConnectAllAsync()
     {
         // Putuskan koneksi lama dulu (dipakai juga untuk reconnect).
         foreach (var old in Servers.Where(s => s.Client is not null)) await old.Client!.DisposeAsync();
         Servers.Clear();
+        usedNames.Clear();
 
         if (!File.Exists(ConfigPath)) { Ui.Mcp("mcp.json tidak ditemukan, MCP dilewati."); return; }
 
@@ -60,7 +64,8 @@ static class Mcp
                     });
 
                 var client = await McpClient.CreateAsync(transport);
-                var tools = await client.ListToolsAsync();
+                // Nama tool diberi awalan nama server supaya tidak bentrok antar server / dengan tool bawaan.
+                var tools = (await client.ListToolsAsync()).Select(t => t.WithName(SafeToolName(name, t.Name))).ToList();
                 Servers.Add(new(name, type, "terhubung", client, [.. tools]));
                 Ui.Mcp($"MCP '{name}' terhubung: {tools.Count} tool ({string.Join(", ", tools.Select(t => t.Name))})");
             }
@@ -70,6 +75,22 @@ static class Mcp
                 Ui.Error($"MCP '{name}' gagal terhubung: {ex.Message}");
             }
         }
+    }
+
+    /// <summary>
+    /// Membuat nama tool yang aman & unik: "&lt;server&gt;_&lt;tool&gt;".
+    /// - Hanya huruf, angka, dan "_" (Semantic Kernel menolak "-" atau "." di nama fungsi).
+    /// - Maksimal 64 karakter (batas nama tool di OpenAI).
+    /// - Jika masih kembar, ditambah akhiran _2, _3, dst.
+    /// </summary>
+    static string SafeToolName(string server, string tool)
+    {
+        string name = Regex.Replace($"{server}_{tool}", "[^A-Za-z0-9_]", "_");
+        if (name.Length > 60) name = name[..60];
+
+        string unique = name;
+        for (int i = 2; !usedNames.Add(unique); i++) unique = $"{name}_{i}";
+        return unique;
     }
 
     public static void ShowStatus()
