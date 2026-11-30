@@ -125,7 +125,8 @@ async ValueTask<object?> LogToolCallAsync(AIAgent caller, FunctionInvocationCont
 }
 
 string Instructions() => $"""
-    Kamu adalah asisten developer dalam demo .NET Conf. Jawab dalam bahasa yang dipakai user.
+    {Config.Persona}
+
     Waktu sekarang: {DateTime.Now:dddd, dd MMMM yyyy HH:mm}. Folder kerja: {Environment.CurrentDirectory}
 
     - Gunakan tool bila perlu (web_search, run_command, file & folder, generate_image).
@@ -159,6 +160,7 @@ async Task<bool> HandleCommandAsync(string input)
             help.AddRow("/skills", "Daftar skill yang dimuat");
             help.AddRow("/compact", "Paksa compaction riwayat chat sekarang");
             help.AddRow("/maxtokens <n>", "Atur batas token konteks untuk compaction");
+            help.AddRow("/persona [[teks]]", "Lihat / ganti persona (system prompt) agent · [grey]/persona reset[/] kembali ke App.config");
             help.AddRow("/clear", "Hapus riwayat chat (memori tetap)");
             help.AddRow("/exit", "Keluar");
             AnsiConsole.Write(help);
@@ -209,6 +211,14 @@ async Task<bool> HandleCommandAsync(string input)
         case "/maxtokens":
             if (int.TryParse(arg, out int max)) Compaction.MaxTokens = max;
             Ui.Info($"Batas konteks: {Compaction.MaxTokens} token (compaction otomatis di 80%)");
+            break;
+
+        case "/persona":
+            // "/persona" → tampilkan, "/persona <teks>" → ganti, "/persona reset" → kembali ke App.config
+            if (arg.Equals("reset", StringComparison.OrdinalIgnoreCase)) Config.Persona = Config.PersonaFromConfig;
+            else if (arg.Length > 0) Config.Persona = arg;
+            agent = BuildAgent();   // instruksi agent dibuat ulang dengan persona baru
+            AnsiConsole.Write(new Panel(Markup.Escape(Config.Persona)).Header("Persona agent").BorderColor(Color.Plum2));
             break;
 
         case "/clear":

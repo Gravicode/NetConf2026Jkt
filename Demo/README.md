@@ -24,6 +24,7 @@ Setiap fitur ditandai dengan `#region Fitur: ...` di source code.
 | Skills dari `~/.claude/skills` & `~/.codex/skills` | `Skills.cs` |
 | MCP dari `mcp.json` di samping executable (nama tool otomatis jadi `<server>_<tool>` agar tidak bentrok) | `Mcp.cs`, `mcp.json` |
 | Log/status (tool call, memory, compaction, sub-agent) | `Ui.cs` (Spectre.Console) |
+| Persona / system prompt agent (`Agent.Persona` di App.config, `/persona`) | `Config.cs`, `Program.cs` → `Instructions()` |
 | Konfigurasi model & API key | `Config.cs`, `App.config` |
 
 File `Config.cs`, `Ui.cs`, `Tools.cs`, `Memory.cs`, `Skills.cs`, `Mcp.cs` isinya sama di ketiga project. Yang berbeda hanya `Program.cs`, ditambah `Compaction.cs` di versi Semantic Kernel karena memakai `ChatHistory`.
@@ -48,6 +49,7 @@ dotnet run -- proyek-a          # session "proyek-a": memorinya dimuat ulang
 | `/memory` | Lihat memori session aktif |
 | `/skills` | Daftar skill yang dimuat |
 | `/compact`, `/maxtokens <n>` | Paksa compaction / atur batas token (compaction otomatis di 80%) |
+| `/persona [teks]`, `/persona reset` | Lihat / ganti persona agent, atau kembalikan ke nilai App.config |
 | `/clear`, `/help`, `/exit` | Hapus riwayat, bantuan, keluar |
 
 ## Contoh prompt untuk demo

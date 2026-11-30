@@ -20,6 +20,17 @@ static class Config
         public override string ToString() => $"{Provider} / {Model}";
     }
 
+    #region Fitur: Persona / system prompt agent
+    // Persona = bagian awal system prompt yang menentukan "karakter" agent.
+    // Nilai awal dari App.config (key "Agent.Persona"), bisa diganti saat runtime lewat /persona.
+    public const string DefaultPersona =
+        "Kamu adalah asisten developer yang ramah dalam demo .NET Conf 2026 Jakarta. Jawab dalam bahasa yang dipakai user, singkat dan jelas.";
+
+    public static string PersonaFromConfig => Get("Agent.Persona", DefaultPersona);
+
+    public static string Persona { get; set; } = PersonaFromConfig;
+    #endregion
+
     static readonly string[] Providers = ["Azure", "DeepSeek", "Anthropic"];
 
     /// <summary>Daftar semua model dari App.config, misalnya "Azure / gpt-5-mini".</summary>

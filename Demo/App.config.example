@@ -30,6 +30,9 @@
     <add key="Image.ApiKey" value="ISI_API_KEY" />
     <add key="Image.Model" value="MAI-Image-2.6-Flash" />
 
+    <!-- Persona / system prompt agent (bisa diganti saat runtime dengan /persona <teks>) -->
+    <add key="Agent.Persona" value="Kamu adalah asisten developer yang ramah dalam demo .NET Conf 2026 Jakarta. Jawab dalam bahasa yang dipakai user, singkat dan jelas." />
+
     <!-- Compaction: ringkas otomatis saat konteks > 80% dari nilai ini -->
     <add key="Context.MaxTokens" value="12000" />
 
