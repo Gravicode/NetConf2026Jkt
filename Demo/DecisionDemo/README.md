@@ -18,12 +18,26 @@ Aplikasi desktop **Avalonia** untuk mencoba model **Microsoft-Decision-1.1** di 
 
 Tiap kartu hasil menampilkan probabilitas per opsi. Untuk `noul`, slider **ambang** langsung mengubah verdict YA/TIDAK tanpa memanggil model lagi.
 
+## Kode C# untuk tiap kasus
+
+Toggle **Kasus | Kode C#** di kartu tengah mengganti input dengan program C# yang setara. Isinya `HttpClient` biasa tanpa SDK, dengan endpoint dan key dibaca dari `DECISION_ENDPOINT` dan `DECISION_API_KEY`. Kode ini dibuat ulang dari input yang sedang tampil: mengubah state, pertanyaan, atau foto langsung mengubah kodenya. Isinya mencakup:
+
+- body request lengkap (foto dikirim sebagai aset base64),
+- cara membaca jawaban `choice`, `score`, dan `noul` (dengan ambang),
+- untuk ranking, `Task.WhenAll` atas semua item lalu diurutkan.
+
+Kode untuk ketujuh kasus sudah dicek: bisa dikompilasi dan memberi hasil yang sama dengan aplikasi ketika dijalankan terhadap API.
+
+![Kode C#](docs/kode-csharp.png)
+
 ## Lokasi kode
 
 | File | Isi |
 |---|---|
 | `DecisionClient.cs` | Panggilan REST `POST {resource}/providers/microsoft/v1/systemone` (header `api-key`), parsing `answers` + `usage` |
 | `UseCases.cs` | Ketujuh skenario: `state`, `questions` (instructions + criteria), aset gambar |
+| `CodeSamples.cs` | Generator kode C# untuk toggle **Kode C#** |
+| `CodeView.cs`, `CodeTokens.cs` | Panel kode dengan nomor baris, pewarnaan sintaks, dan tombol Salin (sama dengan demo DocumentExtraction) |
 | `Visuals.cs` | Kontrol custom: `ScaleRuler` (penggaris skor + jarum) dan `GateMeter` (ambang) |
 | `MainWindow.axaml(.cs)` | Tata letak 3 kolom, kartu hasil, mode `--snapshot` |
 

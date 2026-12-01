@@ -16,4 +16,15 @@
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
   </ItemGroup>
 
+  <!-- Source aplikasi ikut di-embed supaya laci "Kode" menampilkan kode yang benar-benar berjalan -->
+  <ItemGroup>
+    <EmbeddedResource Include="Program.cs" LogicalName="src/Program.cs" />
+    <EmbeddedResource Include="Agent\Blocks.cs" LogicalName="src/Agent/Blocks.cs" />
+    <EmbeddedResource Include="Agent\EventTools.cs" LogicalName="src/Agent/EventTools.cs" />
+    <EmbeddedResource Include="Agent\BookingDesk.cs" LogicalName="src/Agent/BookingDesk.cs" />
+    <EmbeddedResource Include="Components\Pages\Home.razor" LogicalName="src/Components/Pages/Home.razor" />
+    <EmbeddedResource Include="Components\Chat\UiActionRunner.razor" LogicalName="src/Components/Chat/UiActionRunner.razor" />
+    <EmbeddedResource Include="Components\Chat\SeatApproval.razor" LogicalName="src/Components/Chat/SeatApproval.razor" />
+  </ItemGroup>
+
 </Project>

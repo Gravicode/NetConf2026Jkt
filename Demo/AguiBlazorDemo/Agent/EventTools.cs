@@ -34,6 +34,7 @@ public static class EventTools
         new("END", "16.00", "Penutupan & foto bersama", "-", "-"),
     ];
 
+    #region Fitur: metode tool server
     [Description("Mengambil agenda .NET Conf 2026 Jakarta. Bisa difilter jam mulai minimum (format HH.mm) dan kata kunci judul/pembicara.")]
     public static AgendaResult GetAgenda(
         [Description("Jam mulai minimum, misalnya 13.00. Kosongkan untuk semua sesi.")] string? fromTime = null,
@@ -53,7 +54,9 @@ public static class EventTools
         Sessions.Where(s => s.Speaker.Contains(name, StringComparison.OrdinalIgnoreCase))
             .Select(s => new SpeakerResult(s.Speaker, s.Role, s.Time, s.Title)).FirstOrDefault();
 
-    /// <summary>Tool ini dibungkus ApprovalRequiredAIFunction: UI wajib menyetujui sebelum dijalankan.</summary>
+    #endregion
+
+    /// <summary>Dipanggil BookingDesk (frontend tool) setelah panitia menekan Setujui.</summary>
     [Description("Memesan kursi untuk peserta pada satu sesi. Mengembalikan kode tiket.")]
     public static SeatResult ReserveSeat(
         [Description("Id sesi, misalnya S6")] string sessionId,

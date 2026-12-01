@@ -35,7 +35,9 @@ public static class Providers
 
     /// <summary>Vision model: gambar dibaca LLM. PDF dirender per halaman dulu karena model membaca gambar.</summary>
     public static DocumentExtractionClient Vision() =>
-        new PdfPageRasterizer(new VisionLanguageModelDocumentExtractionClient(Chat, new() { UseStructuredOutput = true }));
+        new PdfPageRasterizer(new StructuredOutputFallback(
+            structured: new VisionLanguageModelDocumentExtractionClient(Chat, new() { UseStructuredOutput = true }),    // bisa mendeteksi tabel
+            lenient: new VisionLanguageModelDocumentExtractionClient(Chat, new() { UseStructuredOutput = false })));   // selalu berhasil, tanpa tabel
 
     /// <summary>Otomatis: coba PdfPig dulu; kalau teksnya hampir kosong (PDF hasil scan), lempar ke vision model.</summary>
     public static ScannedPdfFallback Auto() => new(PdfPig(), Vision());
@@ -85,6 +87,30 @@ public sealed class ScannedPdfFallback(DocumentExtractionClient primary, Documen
         LastRoute = $"PdfPig hanya {chars} karakter → vision model";
         buffer.Position = 0;
         return await ocr.ExtractAsync(buffer, identifier, mediaType, options, cancellationToken);
+    }
+}
+
+/// <summary>
+/// Middleware: output terstruktur dari LLM sesekali tidak sesuai skema (mis. "tables: must be an array").
+/// Coba mode structured output (yang bisa mendeteksi tabel) sampai 2 kali; bila tetap gagal, pakai mode
+/// tanpa skema yang selalu berhasil tetapi hanya menghasilkan teks. Stream disalin ke memori agar bisa dibaca ulang.
+/// </summary>
+public sealed class StructuredOutputFallback(DocumentExtractionClient structured, DocumentExtractionClient lenient, int attempts = 2)
+    : DelegatingDocumentExtractionClient(structured)
+{
+    public override async Task<ExtractionDocument> ExtractAsync(Stream stream, string identifier, string mediaType,
+        DocumentExtractionOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer, cancellationToken);
+        for (int i = 0; i < attempts; i++)
+        {
+            buffer.Position = 0;
+            try { return await base.ExtractAsync(buffer, identifier, mediaType, options, cancellationToken); }
+            catch (Exception) when (!cancellationToken.IsCancellationRequested) { }
+        }
+        buffer.Position = 0;
+        return await lenient.ExtractAsync(buffer, identifier, mediaType, options, cancellationToken);
     }
 }
 

@@ -141,6 +141,54 @@ code { font-family: var(--mono); font-size: .85em; background: #ECE8F8; padding:
 .path b { font-family: var(--mono); font-size: 13px; }
 .path span { color: var(--muted); font-size: 13px; }
 
+
+/* ---------- Kode di balik layar ---------- */
+.lede__code { margin-left: 8px; font: 600 12px var(--mono); color: var(--violet); background: #ECE8F8; border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; vertical-align: 1px; }
+.lede__code:hover { background: var(--ink); color: var(--amber); }
+
+.code-btn { margin-left: auto; font: 600 11px var(--mono); color: var(--violet); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.code-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--amber); }
+
+.path__step { all: unset; box-sizing: border-box; display: grid; width: 100%; cursor: pointer; border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+.path__step:hover b, .path__step--on b { color: var(--violet); text-decoration: underline; text-underline-offset: 3px; }
+.path__step:focus-visible { outline: 2px solid var(--violet); }
+.path li::before { top: 8px; }
+
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(30, 18, 64, .28); z-index: 40; animation: fade .2s ease-out; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100vw); z-index: 41; display: flex; flex-direction: column;
+          background: var(--ink); color: #EDEAF7; box-shadow: -24px 0 60px rgba(30, 18, 64, .35); animation: slide .28s cubic-bezier(.2, .8, .2, 1); outline: none; }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.drawer__head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding: 26px 28px 10px; }
+.drawer__eyebrow { margin: 0; font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.drawer__head h2 { font-family: var(--display); font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 4px 0 6px; color: #fff; }
+.drawer__lead { margin: 0; color: #B9AEE0; max-width: 58ch; line-height: 1.45; }
+.drawer__close { font: 600 12px var(--mono); color: #B9AEE0; background: transparent; border: 1px solid #4A3B7E; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.drawer__close:hover { color: #fff; border-color: #B9AEE0; }
+.drawer__topics { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 28px 16px; border-bottom: 1px solid #33255F; }
+.topic { font: 500 13px var(--body); color: #CFC7EE; background: #2A1C55; border: 1px solid transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.topic:hover { border-color: #6C5CB0; }
+.topic--on { background: var(--amber); color: var(--ink); font-weight: 600; }
+.drawer__body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 28px 32px; }
+.drawer__body > .code + .code { margin-top: 18px; }
+
+.code { background: #160D33; border: 1px solid #33255F; border-radius: 10px; overflow: hidden; }
+.code__bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 14px; background: #241750; font: 12px var(--mono); }
+.code__file { color: #fff; font-weight: 600; }
+.code__lines { color: #8C84B0; }
+.code__copy { margin-left: auto; font: 600 11px var(--mono); color: #CFC7EE; background: transparent; border: 1px solid #4A3B7E; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+.code__copy:hover { color: var(--ink); background: var(--amber); border-color: var(--amber); }
+.code__scroll { display: grid; grid-template-columns: auto 1fr; overflow-x: auto; }
+.code__gutter, .code__text { margin: 0; padding: 14px 0 16px; font: 13px/1.6 var(--mono); white-space: pre; }
+.code__gutter { padding-left: 14px; padding-right: 14px; text-align: right; color: #5E5490; user-select: none; border-right: 1px solid #2A1C55; }
+.code__text { padding-left: 16px; padding-right: 20px; color: #EDEAF7; }
+.tk-keyword { color: var(--amber); }
+.tk-type { color: #9DD3FF; }
+.tk-method { color: #D6C9FF; }
+.tk-string { color: #9BE3B0; }
+.tk-number { color: #FF9E80; }
+.tk-comment { color: #8C84B0; font-style: italic; }
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-width: 900px) {
     .stage { height: auto; }

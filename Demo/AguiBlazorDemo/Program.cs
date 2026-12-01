@@ -49,6 +49,7 @@ builder.Services.AddAGUIServer();
 
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<BookingDesk>();
+builder.Services.AddScoped<AguiBlazorDemo.Code.CodeDrawerState>();   // laci "Kode" di UI
 
 var app = builder.Build();
 
@@ -61,7 +62,9 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapAGUIServer("/agent", concierge);
+#region Fitur: endpoint AG-UI (map)
+app.MapAGUIServer("/agent", concierge);   // POST /agent → event stream AG-UI
+#endregion
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.Run();

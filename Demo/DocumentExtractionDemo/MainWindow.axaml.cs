@@ -11,6 +11,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Microsoft.Extensions.DocumentExtraction;
 using Microsoft.Extensions.Documents;
+using DemoShared;
 using Path = System.IO.Path;
 
 namespace DocumentExtractionDemo;
@@ -48,9 +49,18 @@ public partial class MainWindow : Window
     readonly Dictionary<Item, Polygon> _shapes = [];
     string _markdown = "";
 
+    // Panel kode memakai warna stabilo yang sama dengan sorotan elemen
+    readonly CodeView _code = new(new CodePalette(
+        Background: Color.Parse("#141A22"), Header: Color.Parse("#1B222C"), Plain: Color.Parse("#E9EEF4"), Muted: Color.Parse("#5E6B7C"),
+        Keyword: Color.Parse("#FF5FA2"), Type: Color.Parse("#4CC9F0"), Method: Color.Parse("#CFE8FF"),
+        String: Color.Parse("#A6E05A"), Number: Color.Parse("#FFB347"), Comment: Color.Parse("#8C9AAD")),
+        new FontFamily("avares://DocumentExtractionDemo/Assets/Fonts#IBM Plex Mono"), 11.5);
+
     public MainWindow()
     {
         InitializeComponent();
+        CodeHost.Child = _code;
+        foreach (var rb in new[] { ProvPdfPig, ProvVision, ProvAuto }) rb.IsCheckedChanged += (_, _) => RefreshCode();
         FileList.ItemsSource = Samples;
         FileList.SelectedIndex = 0;
         Opened += async (_, _) => await SnapshotIfRequestedAsync();
@@ -96,7 +106,20 @@ public partial class MainWindow : Window
         }
         ClearResults();
         ShowPage(0);
+        RefreshCode();
     }
+
+    #region Tab Kode
+    /// <summary>Contoh kode mengikuti provider dan file yang sedang dipilih.</summary>
+    void RefreshCode()
+    {
+        if (_file is null) return;
+        var provider = ProvVision.IsChecked == true ? CodeSamples.Provider.Vision
+            : ProvAuto.IsChecked == true ? CodeSamples.Provider.Auto
+            : CodeSamples.Provider.PdfPig;
+        _code.Show(CodeSamples.For(provider, _file, Providers.MediaType(_file)), "Program.cs", CodeSamples.Title(provider));
+    }
+    #endregion
 
     void ShowPage(int index)
     {
@@ -367,7 +390,9 @@ public partial class MainWindow : Window
         await Task.Delay(800);
         using var bmp = new RenderTargetBitmap(new PixelSize((int)Bounds.Width, (int)Bounds.Height));
         bmp.Render(this);
+#pragma warning disable CS0618 // API encoder baru belum perlu untuk screenshot README
         using (var file = File.Create(args[i + 3])) bmp.Save(file);
+#pragma warning restore CS0618
         Close();
     }
     #endregion

@@ -6,6 +6,7 @@
     <div class="tool-card__label">
         <span class="dot @(Block.IsComplete ? "dot--done" : "dot--wait")"></span>
         reserve_seat · @(Block.IsComplete ? "selesai" : "menunggu persetujuan panitia")
+        <CodeButton Topic="approval" />
     </div>
 
     <div class="approval__ticket">
@@ -57,12 +58,14 @@
         }
     }
 
+    #region Fitur: tombol setujui / tolak
     async Task Decide(bool approve)
     {
         _decision = approve;
         Desk.Approved = approve;
         await Block.InvokeAsync();   // jalankan tool; hasilnya dikirim ke agent dan percakapan berlanjut
     }
+    #endregion
 
     /// <summary>Hasil tool: objek SeatResult (berupa JSON) bila disetujui, teks bila ditolak.</summary>
     SeatResult? Seat

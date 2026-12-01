@@ -34,12 +34,17 @@ Tombol **Buka file…** menerima PDF/JPG/PNG Anda sendiri.
 - **Tabel**: render tabel, termasuk sel gabungan (row/col span).
 - **Markdown**: dokumen yang siap dipakai untuk RAG.
 - **Field (LLM)**: `GetResponseAsync<DocumentFields>` mengubah markdown menjadi field terstruktur (jenis dokumen, nomor, tanggal, total, …).
+- **Kode**: program C# yang setara dengan provider dan file yang sedang dipilih. Isinya pembuatan client, `ExtractAsync`, cara membaca elemen, dan `GetResponseAsync<T>`. Pada mode Otomatis, kelas middleware fallback ikut ditampilkan. Semua varian sudah dicek bisa dikompilasi dan jalan.
+
+![Tab Kode](docs/kode.png)
 
 ## Lokasi kode
 
 | File | Isi |
 |---|---|
-| `Extraction.cs` | Pembuatan provider, `ScannedPdfFallback`, `PdfPageRasterizer`, konversi ke markdown, `FieldExtractor` |
+| `Extraction.cs` | Pembuatan provider dan tiga middleware: `ScannedPdfFallback`, `StructuredOutputFallback` (vision: coba structured output dulu agar tabel terdeteksi; bila output tidak sesuai skema, pakai mode tanpa skema), `PdfPageRasterizer`. Juga konversi ke markdown dan `FieldExtractor` |
+| `CodeSamples.cs` | Generator kode untuk tab **Kode** |
+| `CodeView.cs`, `CodeTokens.cs` | Panel kode dengan nomor baris, pewarnaan sintaks, dan tombol Salin |
 | `MainWindow.axaml(.cs)` | Viewer halaman + overlay polygon (konversi origin kiri-bawah), inspector, mode `--snapshot` |
 
 ## Menjalankan

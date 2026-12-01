@@ -12,6 +12,7 @@ else
         <div class="tool-card__label">
             <span class="dot @(Block.IsComplete ? "dot--done" : "dot--live")"></span>
             @Block.ToolName · dijalankan di UI
+            <CodeButton Topic="ui-action" />
         </div>
         <div class="tool-card__pending">@(Block.IsComplete ? "Sudah ditambahkan ke Jadwal saya →" : "Menjalankan…")</div>
     </div>
@@ -21,12 +22,16 @@ else
     [Parameter, EditorRequired] public UIActionBlock Block { get; set; } = default!;
     IDisposable? _sub;
 
+    #region Fitur: menjalankan UI action
     protected override async Task OnParametersSetAsync()
     {
         _sub?.Dispose();
         _sub = Block.OnChanged(() => InvokeAsync(StateHasChanged));
+        // UIActionBlock muncul saat model memanggil tool frontend; InvokeAsync menjalankan fungsinya
+        // lalu mengirim hasilnya kembali ke agent lewat AG-UI.
         if (Block.ToolName != "reserve_seat" && !Block.IsComplete) await Block.InvokeAsync();
     }
+    #endregion
 
     public void Dispose() => _sub?.Dispose();
 }

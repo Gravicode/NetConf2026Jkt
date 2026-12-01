@@ -53,6 +53,29 @@
     <Style Selector="ListBox.cases ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background" Value="{StaticResource Panel}" />
     </Style>
+    <!-- Toggle tampilan (Kasus | Kode C#) -->
+    <Style Selector="RadioButton.seg">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Background="Transparent" CornerRadius="2" Padding="12,6">
+            <ContentPresenter Content="{TemplateBinding Content}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="RadioButton.seg:pointerover /template/ Border#bg">
+      <Setter Property="Background" Value="{StaticResource Fog}" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked /template/ Border#bg">
+      <Setter Property="Background" Value="{StaticResource Ink}" />
+    </Style>
     <Style Selector="Slider">
       <Setter Property="Foreground" Value="{StaticResource Needle}" />
     </Style>

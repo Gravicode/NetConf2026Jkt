@@ -47,11 +47,20 @@
       <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="4" Padding="26,22"
               BorderBrush="{StaticResource Rule}" BorderThickness="1">
         <DockPanel>
-          <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,16">
-            <TextBlock Text="KASUS" Classes="eyebrow" />
-            <TextBlock x:Name="CaseTitle" FontSize="24" FontWeight="ExtraBold" LetterSpacing="-0.4" />
-            <TextBlock x:Name="CaseWhy" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13.5" />
-          </StackPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+            <StackPanel Spacing="4">
+              <TextBlock Text="KASUS" Classes="eyebrow" />
+              <TextBlock x:Name="CaseTitle" FontSize="24" FontWeight="ExtraBold" LetterSpacing="-0.4" />
+              <TextBlock x:Name="CaseWhy" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13.5" />
+            </StackPanel>
+            <!-- Tampilan input kasus atau kode C# yang setara -->
+            <Border Grid.Column="1" VerticalAlignment="Top" Margin="16,0,0,0" BorderBrush="{StaticResource Rule}" BorderThickness="1" CornerRadius="3" Padding="3">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <RadioButton x:Name="ViewCase" Classes="seg" GroupName="view" IsChecked="True" Content="Kasus" IsCheckedChanged="OnViewChanged" />
+                <RadioButton x:Name="ViewCode" Classes="seg" GroupName="view" Content="Kode C#" IsCheckedChanged="OnViewChanged" />
+              </StackPanel>
+            </Border>
+          </Grid>
 
           <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*" Margin="0,16,0,0">
             <Button x:Name="DecideButton" Classes="primary" Content="Putuskan" Click="OnDecide" HotKey="Ctrl+Enter" />
@@ -59,7 +68,9 @@
                        FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
           </Grid>
 
-          <ScrollViewer>
+          <Panel>
+          <Border x:Name="CodeHost" IsVisible="False" />
+          <ScrollViewer x:Name="CaseView">
             <StackPanel Spacing="8">
               <TextBlock x:Name="StateLabel" Text="STATE · TEKS ATAU JSON" Classes="eyebrow" />
               <TextBox x:Name="StateBox" Classes="code" MinHeight="150" />
@@ -81,6 +92,7 @@
               </Expander>
             </StackPanel>
           </ScrollViewer>
+          </Panel>
         </DockPanel>
       </Border>
 

@@ -1,0 +1,97 @@
+@* Laci kode: menampilkan potongan source asli aplikasi ini sesuai topik yang dipilih *@
+@using AguiBlazorDemo.Code
+@using DemoShared
+@using System.Net
+@inject CodeDrawerState Drawer
+@inject IJSRuntime JS
+@implements IDisposable
+
+@if (Drawer.OpenKey is { } key)
+{
+    var snippet = SourceSnippets.Get(key);
+    <div class="drawer-backdrop" @onclick="Drawer.Close"></div>
+    <aside class="drawer" role="dialog" aria-label="Kode: @snippet.Title" tabindex="-1" @ref="_panel" @onkeydown="OnKey">
+        <header class="drawer__head">
+            <div>
+                <p class="drawer__eyebrow">Kode di balik layar</p>
+                <h2>@snippet.Title</h2>
+                <p class="drawer__lead">@snippet.Lead</p>
+            </div>
+            <button class="drawer__close" @onclick="Drawer.Close" aria-label="Tutup">Esc</button>
+        </header>
+
+        <nav class="drawer__topics" aria-label="Topik kode">
+            @foreach (var s in SourceSnippets.All)
+            {
+                <button class="topic @(s.Key == key ? "topic--on" : "")" @onclick="() => Drawer.Open(s.Key)">@s.Title</button>
+            }
+        </nav>
+
+        <div class="drawer__body">
+            @foreach (var part in SourceSnippets.Parts(snippet))
+            {
+                var lines = part.Text.Split('\n').Length;
+                <section class="code">
+                    <div class="code__bar">
+                        <span class="code__file">@part.File</span>
+                        <span class="code__lines">baris @part.FirstLine–@(part.FirstLine + lines - 1)</span>
+                        <button class="code__copy" @onclick="() => Copy(part)">@(_copied == part ? "Tersalin ✓" : "Salin")</button>
+                    </div>
+                    <div class="code__scroll">
+                        <pre class="code__gutter">@string.Join("\n", Enumerable.Range(part.FirstLine, lines))</pre>
+                        <pre class="code__text">@Highlight(part.Text)</pre>
+                    </div>
+                </section>
+            }
+        </div>
+    </aside>
+}
+
+@code {
+    ElementReference _panel;
+    SourcePart? _copied;
+    string? _focusedKey;
+
+    protected override void OnInitialized() => Drawer.Changed += Refresh;
+
+    void Refresh() => InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Fokus ke laci saat dibuka supaya Esc langsung menutupnya
+        if (Drawer.OpenKey is { } key && key != _focusedKey)
+        {
+            _focusedKey = key;
+            await _panel.FocusAsync();
+        }
+        if (Drawer.OpenKey is null) _focusedKey = null;
+    }
+
+    void OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Drawer.Close();
+    }
+
+    async Task Copy(SourcePart part)
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", part.Text);
+        _copied = part;
+        StateHasChanged();
+        await Task.Delay(1400);
+        _copied = null;
+        StateHasChanged();
+    }
+
+    static MarkupString Highlight(string code)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var (text, kind) in CodeTokens.Tokenize(code))
+        {
+            var html = WebUtility.HtmlEncode(text);
+            sb.Append(kind == TokenKind.Plain ? html : $"<span class=\"tk-{kind.ToString().ToLowerInvariant()}\">{html}</span>");
+        }
+        return new MarkupString(sb.ToString());
+    }
+
+    public void Dispose() => Drawer.Changed -= Refresh;
+}

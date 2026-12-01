@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using DemoShared;
 
 namespace DecisionDemo;
 
@@ -14,9 +15,19 @@ public partial class MainWindow : Window
     readonly string _samples = Path.Combine(AppContext.BaseDirectory, "Samples");
     string? _photo;
 
+    // Panel kode: tinta gelap seperti layar instrumen, warna diambil dari token aplikasi
+    readonly CodeView _code = new(new CodePalette(
+        Background: Color.Parse("#17212B"), Header: Color.Parse("#202C38"), Plain: Color.Parse("#E6EAEE"), Muted: Color.Parse("#6F7E8C"),
+        Keyword: Color.Parse("#8FB0FF"), Type: Color.Parse("#F5B942"), Method: Color.Parse("#C7D3FF"),
+        String: Color.Parse("#7FD1A8"), Number: Color.Parse("#FF9F7A"), Comment: Color.Parse("#7E8C99")),
+        new FontFamily("avares://DecisionDemo/Assets/Fonts#JetBrains Mono"), 12);
+
     public MainWindow()
     {
         InitializeComponent();
+        CodeHost.Child = _code;
+        StateBox.TextChanged += (_, _) => RefreshCode();
+        QuestionsBox.TextChanged += (_, _) => RefreshCode();
         DeploymentText.Text = $"deployment: {_client.Deployment}";
         CaseList.ItemsSource = UseCases.All;
         CaseList.SelectedIndex = 0;
@@ -30,14 +41,17 @@ public partial class MainWindow : Window
         int i = Array.IndexOf(args, "--snapshot");
         if (i < 0 || args.Length < i + 3) return;
         CaseList.SelectedIndex = int.Parse(args[i + 1]);
-        if (args.Length > i + 3) _photo = args[i + 3];
+        if (args.Length > i + 3 && args[i + 3] == "code") { ViewCode.IsChecked = true; await Task.Delay(500); }
+        else if (args.Length > i + 3) _photo = args[i + 3];
         OnDecide(null, new RoutedEventArgs());
         while (!DecideButton.IsEnabled || Results.Children.Count == 0) await Task.Delay(200);
         await Task.Delay(800);
         var size = new PixelSize((int)Bounds.Width, (int)Bounds.Height);
         using var bmp = new RenderTargetBitmap(size);
         bmp.Render(this);
-        bmp.Save(args[i + 2]);
+#pragma warning disable CS0618 // API encoder baru belum perlu untuk screenshot README
+        using (var file = File.Create(args[i + 2])) bmp.Save(file);
+#pragma warning restore CS0618
         Close();
     }
     #endregion
@@ -58,6 +72,7 @@ public partial class MainWindow : Window
         RequestJson.Text = ResponseJson.Text = RunInfo.Text = "";
         BuildPhotoChoices(uc);
         ShowEmpty("Tekan Putuskan (Ctrl+Enter) untuk mengirim kasus ini ke model.");
+        RefreshCode();
     }
 
     void BuildPhotoChoices(UseCase uc)
@@ -78,9 +93,29 @@ public partial class MainWindow : Window
             {
                 _photo = (string)frame.Tag!;
                 foreach (var b in PhotoChoices.Children.OfType<Border>()) b.BorderBrush = (string)b.Tag! == _photo ? Ink.Signal : Brushes.Transparent;
+                RefreshCode();
             };
             PhotoChoices.Children.Add(frame);
         }
+    }
+    #endregion
+
+    #region Tampilan kode
+    void OnViewChanged(object? sender, RoutedEventArgs e)
+    {
+        if (CodeHost is null) return;
+        bool code = ViewCode.IsChecked == true;
+        CodeHost.IsVisible = code;
+        CaseView.IsVisible = !code;
+        RefreshCode();
+    }
+
+    /// <summary>Kode dibuat ulang dari input yang sedang tampil, jadi ikut berubah saat state/pertanyaan/foto diganti.</summary>
+    void RefreshCode()
+    {
+        if (CodeHost is null || !CodeHost.IsVisible || CaseList.SelectedItem is not UseCase uc) return;
+        string code = CodeSamples.For(uc, _client.Deployment, StateBox.Text ?? "", QuestionsBox.Text ?? "", _photo);
+        _code.Show(code, "Program.cs", uc.RankItems is null ? "HttpClient · dibuat dari input kasus ini" : "HttpClient · item dinilai paralel");
     }
     #endregion
 

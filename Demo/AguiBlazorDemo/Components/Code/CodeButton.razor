@@ -1,0 +1,9 @@
+@* Tombol kecil "</> kode" di kartu tool: membuka laci kode pada topik tertentu *@
+@using AguiBlazorDemo.Code
+@inject CodeDrawerState Drawer
+
+<button class="code-btn" title="Lihat kodenya" @onclick="() => Drawer.Open(Topic)">&lt;/&gt; kode</button>
+
+@code {
+    [Parameter, EditorRequired] public string Topic { get; set; } = "";
+}

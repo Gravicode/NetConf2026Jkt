@@ -105,6 +105,9 @@
                 </ScrollViewer>
               </DockPanel>
             </TabItem>
+            <TabItem Header="Kode">
+              <Border x:Name="CodeHost" Margin="0,4,0,0" />
+            </TabItem>
           </TabControl>
         </DockPanel>
       </Border>

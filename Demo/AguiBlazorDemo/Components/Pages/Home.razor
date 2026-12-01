@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject IHttpClientFactory HttpFactory
 @inject BookingDesk Desk
+@inject AguiBlazorDemo.Code.CodeDrawerState Drawer
 @implements IDisposable
 
 <PageTitle>Concierge · .NET Conf 2026 Jakarta</PageTitle>
@@ -13,7 +14,8 @@
     <header class="masthead">
         <p class="eyebrow">.NET Conf 2026 Jakarta · @EventTools.Date · Capital Place Lt. 17</p>
         <h1>Concierge<span class="mark">.</span></h1>
-        <p class="lede">Agent berjalan di server dengan Microsoft Agent Framework, tampil di sini lewat protokol AG-UI dan Blazor AI Components.</p>
+        <p class="lede">Agent berjalan di server dengan Microsoft Agent Framework, tampil di sini lewat protokol AG-UI dan Blazor AI Components.
+            <button class="lede__code" @onclick='() => Drawer.Open("client")'>&lt;/&gt; Lihat kode</button></p>
 
         @* Papan "sekarang / berikutnya" mengikuti jam WIB *@
         <div class="board" aria-label="Sesi sekarang dan berikutnya">
@@ -24,6 +26,7 @@
 
     <div class="layout">
         <section class="chat" aria-label="Percakapan dengan concierge">
+            @* #region Fitur: render block *@
             @* AgentBoundary membuat AgentContext dari UIAgent dan membagikannya ke MessageList & MessageInput *@
             <AgentBoundary Agent="_agent">
                 <div class="chat__scroll">
@@ -41,6 +44,7 @@
                     <MessageInput Placeholder="Tanya jadwal, pembicara, atau pesan kursi…" />
                 </div>
             </AgentBoundary>
+            @* #endregion *@
         </section>
 
         <aside class="side">
@@ -59,20 +63,32 @@
 
             <section class="panel">
                 <h2>Jalur pesan</h2>
+                <p class="panel__hint">Klik satu lapisan untuk melihat kodenya.</p>
                 <ol class="path">
-                    <li><b>Blazor</b><span>UIAgent · MessageList · BlockRenderer</span></li>
-                    <li><b>AGUIChatClient</b><span>IChatClient yang bicara AG-UI</span></li>
-                    <li><b>POST /agent</b><span>event stream (SSE): teks, tool call, state</span></li>
-                    <li><b>MapAGUIServer</b><span>Microsoft Agent Framework · AIAgent</span></li>
-                    <li><b>Azure OpenAI</b><span>gpt-5-mini + tool server</span></li>
+                    @foreach (var (name, detail, topic) in PathSteps)
+                    {
+                        <li><button class="path__step @(Drawer.OpenKey == topic ? "path__step--on" : "")" @onclick="() => Drawer.Open(topic)"><b>@name</b><span>@detail</span></button></li>
+                    }
                 </ol>
             </section>
         </aside>
     </div>
 </div>
 
+<CodeDrawer />
+
 @code {
     UIAgent _agent = default!;
+
+    // Lapisan jalur pesan → topik di laci kode
+    static readonly (string Name, string Detail, string Topic)[] PathSteps =
+    [
+        ("Blazor", "UIAgent · MessageList · BlockRenderer", "typed-block"),
+        ("AGUIChatClient", "IChatClient yang bicara AG-UI", "client"),
+        ("POST /agent", "event stream (SSE): teks, tool call, hasil", "endpoint"),
+        ("MapAGUIServer", "Microsoft Agent Framework · AIAgent", "agent"),
+        ("Azure OpenAI", "gpt-5-mini + tool server", "tools"),
+    ];
     readonly List<SessionInfo> _schedule = [];
     SessionInfo? _now, _next;
     Timer? _clock;
@@ -119,5 +135,12 @@
         _next = all.FirstOrDefault(s => string.CompareOrdinal(s.Time, nowText) > 0);
     }
 
-    public void Dispose() { _clock?.Dispose(); _agent.Dispose(); }
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) Drawer.Changed += OnDrawerChanged;
+    }
+
+    void OnDrawerChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() { Drawer.Changed -= OnDrawerChanged; _clock?.Dispose(); _agent.Dispose(); }
 }

@@ -5,6 +5,7 @@
     <div class="tool-card__label">
         <span class="dot @(Block.HasResult ? "dot--done" : "dot--live")"></span>
         get_agenda@(string.IsNullOrEmpty(Block.FromTime) ? "" : $"(fromTime: {Block.FromTime})")
+        <CodeButton Topic="typed-block" />
     </div>
 
     @if (Block.Sessions is null)

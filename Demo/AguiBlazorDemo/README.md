@@ -4,6 +4,14 @@ Concierge acara .NET Conf 2026 Jakarta. Agent berjalan di server dengan **Micros
 
 ![Concierge](docs/concierge.png)
 
+## Kode di balik layar
+
+Klik lapisan di panel **Jalur pesan**, tombol `</> kode` di kartu tool, atau **Lihat kode** di header. Sebuah laci akan terbuka dengan kode untuk bagian itu: typed block, klien AG-UI, endpoint, agent, tool server, frontend tool, dan persetujuan.
+
+Kode di laci adalah **source asli aplikasi ini**. File sumbernya di-embed ke assembly (lihat `AguiBlazorDemo.csproj`) lalu dipotong per `#region Fitur: ...` oleh `Code/SourceSnippets.cs`, lengkap dengan nomor baris aslinya. Jadi yang tampil selalu sama dengan yang berjalan.
+
+![Laci kode](docs/kode.png)
+
 ## Jalur pesan
 
 ```
@@ -25,6 +33,7 @@ Blazor (UIAgent · MessageList · BlockRenderer)
 | Human-in-the-loop | `reserve_seat` menunggu panitia menekan **Setujui / Tolak**, lalu stempel + kode tiket | `Agent/BookingDesk.cs`, `Components/Chat/SeatApproval.razor` |
 | Klien AG-UI + `UIAgent` | `AGUIChatClient` dibungkus `UIAgent`, block hasil source generator didaftarkan | `Components/Pages/Home.razor` → *klien AG-UI + UIAgent* |
 | Tema | Token `--sc-ai-*` bawaan komponen ditimpa | `wwwroot/app.css` |
+| Laci kode | Potongan source per `#region`, pewarnaan sintaks, tombol Salin | `Code/SourceSnippets.cs`, `Code/CodeTokens.cs`, `Components/Code/CodeDrawer.razor` |
 
 ## Menjalankan
 
