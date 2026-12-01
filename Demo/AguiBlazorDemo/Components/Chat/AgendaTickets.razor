@@ -1,0 +1,44 @@
+@* Hasil tool get_agenda (AgendaBlock) dirender sebagai deretan tiket, bukan teks *@
+@implements IDisposable
+
+<div class="tool-card">
+    <div class="tool-card__label">
+        <span class="dot @(Block.HasResult ? "dot--done" : "dot--live")"></span>
+        get_agenda@(string.IsNullOrEmpty(Block.FromTime) ? "" : $"(fromTime: {Block.FromTime})")
+    </div>
+
+    @if (Block.Sessions is null)
+    {
+        <div class="tool-card__pending">Mengambil agenda…</div>
+    }
+    else
+    {
+        <div class="tickets">
+            @foreach (var s in Block.Sessions)
+            {
+                <article class="ticket @(s.Speaker == "-" ? "ticket--break" : "")">
+                    <div class="ticket__stub">
+                        <span class="ticket__time">@s.Time</span>
+                        <span class="ticket__id">@s.Id</span>
+                    </div>
+                    <div class="ticket__body">
+                        <h3>@s.Title</h3>
+                        @if (s.Speaker != "-")
+                        {
+                            <p><strong>@s.Speaker</strong> · @s.Role</p>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public AgendaBlock Block { get; set; } = default!;
+    IDisposable? _sub;
+
+    // Block terus berubah selama streaming: render ulang setiap ada perubahan.
+    protected override void OnParametersSet() { _sub?.Dispose(); _sub = Block.OnChanged(() => InvokeAsync(StateHasChanged)); }
+    public void Dispose() => _sub?.Dispose();
+}

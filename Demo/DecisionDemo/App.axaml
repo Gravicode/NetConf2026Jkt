@@ -1,0 +1,60 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DecisionDemo.App"
+             RequestedThemeVariant="Light">
+  <Application.Resources>
+    <!-- Token warna "Meja Keputusan": abu kabut, tinta gelap, sinyal biru/hijau/oranye, jarum kuning -->
+    <SolidColorBrush x:Key="Fog" Color="#E6EAEE" />
+    <SolidColorBrush x:Key="Panel" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Ink" Color="#17212B" />
+    <SolidColorBrush x:Key="Muted" Color="#5D6B78" />
+    <SolidColorBrush x:Key="Rule" Color="#CBD3DB" />
+    <SolidColorBrush x:Key="Signal" Color="#2B59C3" />
+    <SolidColorBrush x:Key="Go" Color="#1E8E5A" />
+    <SolidColorBrush x:Key="Hold" Color="#D9480F" />
+    <SolidColorBrush x:Key="Needle" Color="#F59F00" />
+    <FontFamily x:Key="Display">avares://DecisionDemo/Assets/Fonts#Archivo</FontFamily>
+    <FontFamily x:Key="Mono">avares://DecisionDemo/Assets/Fonts#JetBrains Mono</FontFamily>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource Display}" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="TextBlock.eyebrow">
+      <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="LetterSpacing" Value="1.5" />
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="TextBox.code">
+      <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="AcceptsReturn" Value="True" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{StaticResource Ink}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="22,11" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Signal}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ListBox.cases ListBoxItem">
+      <Setter Property="Padding" Value="16,12" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="ListBox.cases ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Panel}" />
+    </Style>
+    <Style Selector="Slider">
+      <Setter Property="Foreground" Value="{StaticResource Needle}" />
+    </Style>
+  </Application.Styles>
+</Application>

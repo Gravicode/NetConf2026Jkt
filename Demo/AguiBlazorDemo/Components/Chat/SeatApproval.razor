@@ -1,0 +1,84 @@
+@* Human-in-the-loop: agent meminta reserve_seat, tool baru dijalankan setelah panitia menekan Setujui *@
+@implements IDisposable
+@inject BookingDesk Desk
+
+<div class="approval @StatusClass">
+    <div class="tool-card__label">
+        <span class="dot @(Block.IsComplete ? "dot--done" : "dot--wait")"></span>
+        reserve_seat · @(Block.IsComplete ? "selesai" : "menunggu persetujuan panitia")
+    </div>
+
+    <div class="approval__ticket">
+        <dl>
+            <dt>Sesi</dt><dd>@SessionLabel</dd>
+            <dt>Peserta</dt><dd>@Arg("attendeeName")</dd>
+        </dl>
+
+        @if (_decision is null && !Block.IsComplete)
+        {
+            <div class="approval__actions">
+                <button class="btn btn--approve" @onclick="() => Decide(true)">Setujui pemesanan</button>
+                <button class="btn btn--reject" @onclick="() => Decide(false)">Tolak</button>
+            </div>
+        }
+        else
+        {
+            <div class="stamp">@(Approved ? "Disetujui" : "Ditolak")</div>
+        }
+
+        @if (Seat is { } seat)
+        {
+            <div class="approval__code">
+                <span>Kode tiket</span>
+                <strong>@seat.TicketCode</strong>
+                <small>@seat.Time · @seat.SessionTitle</small>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public UIActionBlock Block { get; set; } = default!;
+    IDisposable? _sub;
+    bool? _decision;
+
+    bool Approved => _decision ?? Seat is not null;
+    string StatusClass => _decision is null && !Block.IsComplete ? "" : Approved ? "approval--approved" : "approval--rejected";
+
+    string Arg(string name) => Block.Call?.Arguments?.TryGetValue(name, out var v) == true ? v?.ToString() ?? "" : "";
+
+    string SessionLabel
+    {
+        get
+        {
+            var id = Arg("sessionId");
+            var s = EventTools.GetAgenda().Sessions.FirstOrDefault(x => x.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+            return s is null ? id : $"{s.Id} · {s.Time} · {s.Title}";
+        }
+    }
+
+    async Task Decide(bool approve)
+    {
+        _decision = approve;
+        Desk.Approved = approve;
+        await Block.InvokeAsync();   // jalankan tool; hasilnya dikirim ke agent dan percakapan berlanjut
+    }
+
+    /// <summary>Hasil tool: objek SeatResult (berupa JSON) bila disetujui, teks bila ditolak.</summary>
+    SeatResult? Seat
+    {
+        get
+        {
+            if (Block.Result?.Result is not { } r) return null;
+            try
+            {
+                var json = r is JsonElement e ? e.GetRawText() : r.ToString()!;
+                return json.TrimStart().StartsWith('{') ? JsonSerializer.Deserialize<SeatResult>(json, JsonSerializerOptions.Web) : null;
+            }
+            catch { return null; }
+        }
+    }
+
+    protected override void OnParametersSet() { _sub?.Dispose(); _sub = Block.OnChanged(() => InvokeAsync(StateHasChanged)); }
+    public void Dispose() => _sub?.Dispose();
+}

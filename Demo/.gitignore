@@ -2,3 +2,6 @@ bin/
 obj/
 # Berisi API key, jangan di-commit
 App.config
+
+# Blazor AG-UI demo: API key lokal (pakai appsettings.Local.example.json sebagai contoh)
+appsettings.Local.json

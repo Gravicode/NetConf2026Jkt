@@ -64,6 +64,14 @@ Cara menjalankan dan penjelasan lengkapnya ada di [`Demo/README.md`](Demo/README
 
 > API key **tidak** disimpan di repo. Salin `Demo/App.config.example` menjadi `App.config` di tiap project lalu isi key-nya. `App.config` sudah masuk `.gitignore`.
 
+### Demo fitur AI .NET 11 (`Demo/`)
+
+| Project | Isi |
+|---|---|
+| [`Demo/AguiBlazorDemo`](Demo/AguiBlazorDemo) | Concierge acara: agent Microsoft Agent Framework diekspos lewat **AG-UI**, UI dengan **Blazor AI Components** (typed tool block, frontend tool, persetujuan panitia) |
+| [`Demo/DocumentExtractionDemo`](Demo/DocumentExtractionDemo) | Lab ekstraksi dokumen (Avalonia): `DocumentExtractionClient` dengan PdfPig, vision model, dan fallback otomatis untuk scan; 5 contoh dokumen |
+| [`Demo/DecisionDemo`](Demo/DecisionDemo) | Meja keputusan (Avalonia): **Microsoft-Decision-1.1** untuk routing, guardrail, moderasi, klaim dengan foto, ranking, dan LLM judge |
+
 ## Pembicara
 
 | Waktu | Sesi | Pembicara |

@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:DocumentExtractionDemo"
+        x:Class="DocumentExtractionDemo.MainWindow"
+        Title="Lab Ekstraksi · DocumentExtractionClient"
+        Width="1460" Height="900" MinWidth="1150" MinHeight="700"
+        Background="{StaticResource Desk}">
+
+  <Grid RowDefinitions="Auto,*" Margin="26,20,26,22">
+
+    <!-- ============ Header: judul + pilihan provider ============ -->
+    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,18">
+      <StackPanel>
+        <TextBlock Text="MICROSOFT.EXTENSIONS.DOCUMENTEXTRACTION · PREVIEW" Classes="eyebrow" />
+        <TextBlock Text="Lab Ekstraksi" FontFamily="{StaticResource Condensed}" FontWeight="Bold" FontSize="36" LetterSpacing="-0.5" />
+      </StackPanel>
+      <Border Grid.Column="1" VerticalAlignment="Bottom" Background="{StaticResource Panel}" CornerRadius="5" Padding="4" Margin="0,0,14,0">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <RadioButton x:Name="ProvPdfPig" Classes="seg" GroupName="prov" IsChecked="True" Content="PdfPig · lokal" />
+          <RadioButton x:Name="ProvVision" Classes="seg" GroupName="prov" Content="Vision model" />
+          <RadioButton x:Name="ProvAuto" Classes="seg" GroupName="prov" Content="Otomatis · fallback" />
+        </StackPanel>
+      </Border>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+        <Button Classes="ghost" Content="Buka file…" Click="OnOpenFile" />
+        <Button x:Name="ExtractButton" Classes="primary" Content="Ekstrak" Click="OnExtract" HotKey="Ctrl+Enter" />
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="236,*,500" ColumnSpacing="18">
+
+      <!-- ============ Kolom 1: contoh dokumen ============ -->
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="CONTOH DOKUMEN" Classes="eyebrow" Margin="2,0,0,8" />
+        <ListBox x:Name="FileList" Classes="files" Background="Transparent" SelectionChanged="OnFileChanged">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="local:SampleFile">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Kind}" FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- ============ Kolom 2: halaman dokumen + sorotan elemen ============ -->
+      <Grid Grid.Column="1" RowDefinitions="*,Auto">
+        <Border Background="#141A22" CornerRadius="6" ClipToBounds="True">
+          <Panel>
+            <Viewbox Stretch="Uniform" Margin="22">
+              <Panel x:Name="PageHost">
+                <Image x:Name="PageImage" Stretch="Fill" />
+                <Canvas x:Name="Overlay" />
+                <Border x:Name="ScanLine" Height="3" VerticalAlignment="Top" IsVisible="False" Background="{StaticResource MarkText}" Opacity="0.9" />
+              </Panel>
+            </Viewbox>
+            <Border x:Name="NoCoords" IsVisible="False" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="14"
+                    Background="{StaticResource Panel}" CornerRadius="3" Padding="10,6">
+              <TextBlock Text="Tanpa koordinat: provider ini hanya memberi nomor halaman." TextWrapping="Wrap"
+                         FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" />
+            </Border>
+          </Panel>
+        </Border>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+          <Button x:Name="PrevPage" Classes="ghost" Content="‹" Click="OnPrevPage" FontSize="16" Padding="12,4" />
+          <TextBlock x:Name="PageLabel" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Muted}" />
+          <Button x:Name="NextPage" Grid.Column="2" Classes="ghost" Content="›" Click="OnNextPage" FontSize="16" Padding="12,4" />
+        </Grid>
+      </Grid>
+
+      <!-- ============ Kolom 3: hasil ekstraksi ============ -->
+      <Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="6" Padding="20,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,6">
+            <TextBlock x:Name="RouteText" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                       Text="Pilih dokumen dan provider, lalu tekan Ekstrak." />
+            <WrapPanel x:Name="Stats" Orientation="Horizontal" />
+          </StackPanel>
+          <TabControl x:Name="Tabs" Padding="0,8,0,0">
+            <TabItem Header="Struktur">
+              <ScrollViewer>
+                <StackPanel x:Name="Outline" Spacing="2" />
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Tabel">
+              <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                <StackPanel x:Name="TablesPanel" Spacing="16" />
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Markdown">
+              <TextBox x:Name="MarkdownBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                       FontFamily="{StaticResource Mono}" FontSize="12" Background="Transparent" BorderThickness="0" />
+            </TabItem>
+            <TabItem Header="Field (LLM)">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,4,0,12">
+                  <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13"
+                             Text="Markdown hasil ekstraksi dikirim ke LLM dengan GetResponseAsync&lt;T&gt;, sehingga jawabannya langsung berupa objek C#." />
+                  <Button x:Name="FieldsButton" Classes="ghost" Content="Ambil field penting" Click="OnFields" />
+                </StackPanel>
+                <ScrollViewer>
+                  <StackPanel x:Name="FieldsPanel" Spacing="2" />
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+          </TabControl>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

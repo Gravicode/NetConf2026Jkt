@@ -1,0 +1,33 @@
+@* Tampilan awal percakapan: contoh pertanyaan yang langsung dikirim ke agent *@
+
+<div class="welcome">
+    <p class="welcome__lead">Tanyakan apa saja tentang acara hari ini. Coba salah satu:</p>
+    <div class="welcome__prompts">
+        @foreach (var p in Prompts)
+        {
+            <button class="prompt" @onclick="() => Send(p.Text)">
+                <span class="prompt__tag">@p.Tag</span>
+                @p.Text
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] public AgentContext? Context { get; set; }
+
+    record Prompt(string Tag, string Text);
+
+    static readonly Prompt[] Prompts =
+    [
+        new("typed block", "Sesi apa saja setelah makan siang?"),
+        new("typed block", "Siapa Ichsan Rahardianto?"),
+        new("approval", "Pesankan kursi untuk sesi Agentic Engineering atas nama Budi Santoso"),
+        new("UI action", "Simpan sesi vibe coding ke jadwal saya"),
+    ];
+
+    async Task Send(string text)
+    {
+        if (Context is not null) await Context.SendMessageAsync(text);
+    }
+}

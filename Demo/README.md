@@ -1,4 +1,15 @@
-# Demo Agent Harness (.NET Conf 2026 Jakarta)
+# Demo .NET Conf 2026 Jakarta
+
+| Folder | Isi | Tipe |
+|---|---|---|
+| `AgentFrameworkHarness`, `ExtensionsAIHarness`, `SemanticKernelHarness` | Agent harness dengan fitur sama di tiga library (dijelaskan di bawah) | Console |
+| [`AguiBlazorDemo`](AguiBlazorDemo/README.md) | AG-UI + Blazor AI Components: concierge acara dengan typed tool block, frontend tool, dan persetujuan panitia | Blazor Server (.NET 11) |
+| [`DocumentExtractionDemo`](DocumentExtractionDemo/README.md) | `Microsoft.Extensions.DocumentExtraction`: PdfPig vs vision model vs fallback, 5 contoh dokumen | Avalonia (.NET 11) |
+| [`DecisionDemo`](DecisionDemo/README.md) | Microsoft-Decision-1.1: 7 use case (choice, score, noul, gambar, ranking) | Avalonia (.NET 11) |
+
+Semua API key ada di file lokal yang masuk `.gitignore` (`App.config`, `appsettings.Local.json`). Tiap project menyertakan file `*.example` sebagai contoh.
+
+# Agent Harness
 
 Tiga console app C# dengan fitur yang **sama persis**, dibangun dengan tiga library berbeda supaya mudah dibandingkan:
 

@@ -1,0 +1,32 @@
+@* Frontend tool (UIActionBlock): model meminta UI menjalankan fungsi.
+   reserve_seat menunggu persetujuan panitia; tool lain langsung dijalankan. *@
+@implements IDisposable
+
+@if (Block.ToolName == "reserve_seat")
+{
+    <SeatApproval Block="Block" />
+}
+else
+{
+    <div class="tool-card tool-card--ui">
+        <div class="tool-card__label">
+            <span class="dot @(Block.IsComplete ? "dot--done" : "dot--live")"></span>
+            @Block.ToolName · dijalankan di UI
+        </div>
+        <div class="tool-card__pending">@(Block.IsComplete ? "Sudah ditambahkan ke Jadwal saya →" : "Menjalankan…")</div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public UIActionBlock Block { get; set; } = default!;
+    IDisposable? _sub;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _sub?.Dispose();
+        _sub = Block.OnChanged(() => InvokeAsync(StateHasChanged));
+        if (Block.ToolName != "reserve_seat" && !Block.IsComplete) await Block.InvokeAsync();
+    }
+
+    public void Dispose() => _sub?.Dispose();
+}

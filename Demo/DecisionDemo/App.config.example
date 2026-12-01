@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <appSettings>
+    <!-- Endpoint resource Foundry (boleh diakhiri /models), API key, dan NAMA DEPLOYMENT Microsoft-Decision-1.1 -->
+    <add key="Decision.Endpoint" value="https://NAMA-RESOURCE.services.ai.azure.com" />
+    <add key="Decision.ApiKey" value="ISI-API-KEY" />
+    <add key="Decision.Deployment" value="NAMA-DEPLOYMENT" />
+  </appSettings>
+</configuration>

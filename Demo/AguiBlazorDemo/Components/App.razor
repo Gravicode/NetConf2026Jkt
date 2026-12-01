@@ -1,0 +1,33 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <BasePath />
+    <ResourcePreloader />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400;600&display=swap" />
+    @* Gaya bawaan Blazor AI Components, lalu ditimpa token warna di app.css *@
+    <link rel="stylesheet" href="_content/Microsoft.AspNetCore.Components.AI/ai-chat.css" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["AguiBlazorDemo.styles.css"]" />
+    <ImportMap />
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script>
+        // Ikuti pesan terbaru: gulir panel chat ke bawah setiap kali isinya berubah.
+        new MutationObserver(() => {
+            const el = document.querySelector('.chat__scroll');
+            if (el) el.scrollTop = el.scrollHeight;
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    </script>
+</body>
+
+</html>

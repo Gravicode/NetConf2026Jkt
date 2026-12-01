@@ -1,0 +1,34 @@
+@* Hasil tool get_speaker (SpeakerBlock) *@
+@implements IDisposable
+
+<div class="tool-card">
+    <div class="tool-card__label">
+        <span class="dot @(Block.HasResult ? "dot--done" : "dot--live")"></span>
+        get_speaker(name: "@Block.Query")
+    </div>
+    @if (Block.Name is null)
+    {
+        <div class="tool-card__pending">@(Block.HasResult ? "Pembicara tidak ditemukan." : "Mencari pembicara…")</div>
+    }
+    else
+    {
+        <div class="speaker">
+            <div class="speaker__avatar">@Initials(Block.Name)</div>
+            <div>
+                <h3>@Block.Name</h3>
+                <p>@Block.SpeakerRole</p>
+                <p class="speaker__session"><span>@Block.SessionTime</span> @Block.SessionTitle</p>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SpeakerBlock Block { get; set; } = default!;
+    IDisposable? _sub;
+
+    static string Initials(string name) => string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+
+    protected override void OnParametersSet() { _sub?.Dispose(); _sub = Block.OnChanged(() => InvokeAsync(StateHasChanged)); }
+    public void Dispose() => _sub?.Dispose();
+}

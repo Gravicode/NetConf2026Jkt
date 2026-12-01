@@ -1,0 +1,123 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using System.ComponentModel
+@using AGUI.Client
+@inject NavigationManager Nav
+@inject IHttpClientFactory HttpFactory
+@inject BookingDesk Desk
+@implements IDisposable
+
+<PageTitle>Concierge · .NET Conf 2026 Jakarta</PageTitle>
+
+<div class="stage">
+    <header class="masthead">
+        <p class="eyebrow">.NET Conf 2026 Jakarta · @EventTools.Date · Capital Place Lt. 17</p>
+        <h1>Concierge<span class="mark">.</span></h1>
+        <p class="lede">Agent berjalan di server dengan Microsoft Agent Framework, tampil di sini lewat protokol AG-UI dan Blazor AI Components.</p>
+
+        @* Papan "sekarang / berikutnya" mengikuti jam WIB *@
+        <div class="board" aria-label="Sesi sekarang dan berikutnya">
+            <div class="board__cell"><span>Sekarang</span><strong>@(_now?.Time ?? "--.--")</strong><em>@(_now?.Title ?? "Belum mulai")</em></div>
+            <div class="board__cell"><span>Berikutnya</span><strong>@(_next?.Time ?? "--.--")</strong><em>@(_next?.Title ?? "Sampai jumpa tahun depan")</em></div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <section class="chat" aria-label="Percakapan dengan concierge">
+            @* AgentBoundary membuat AgentContext dari UIAgent dan membagikannya ke MessageList & MessageInput *@
+            <AgentBoundary Agent="_agent">
+                <div class="chat__scroll">
+                    <MessageList>
+                        <ChildContent>
+                            @* Tiap jenis block bisa diberi tampilan sendiri *@
+                            <BlockRenderer TBlock="AgendaBlock" Context="block"><AgendaTickets Block="block" /></BlockRenderer>
+                            <BlockRenderer TBlock="SpeakerBlock" Context="block"><SpeakerCard Block="block" /></BlockRenderer>
+                            <BlockRenderer TBlock="UIActionBlock" Context="block"><UiActionRunner Block="block" /></BlockRenderer>
+                        </ChildContent>
+                        <EmptyContent><Welcome /></EmptyContent>
+                    </MessageList>
+                </div>
+                <div class="chat__input">
+                    <MessageInput Placeholder="Tanya jadwal, pembicara, atau pesan kursi…" />
+                </div>
+            </AgentBoundary>
+        </section>
+
+        <aside class="side">
+            <section class="panel">
+                <h2>Jadwal saya</h2>
+                <p class="panel__hint">Diisi oleh tool <code>add_to_my_schedule</code> yang dijalankan di UI, bukan oleh agent di server.</p>
+                @if (_schedule.Count == 0)
+                {
+                    <p class="panel__empty">Belum ada sesi. Minta concierge menyimpan sesi untuk Anda.</p>
+                }
+                @foreach (var s in _schedule)
+                {
+                    <div class="stub"><span>@s.Time</span>@s.Title</div>
+                }
+            </section>
+
+            <section class="panel">
+                <h2>Jalur pesan</h2>
+                <ol class="path">
+                    <li><b>Blazor</b><span>UIAgent · MessageList · BlockRenderer</span></li>
+                    <li><b>AGUIChatClient</b><span>IChatClient yang bicara AG-UI</span></li>
+                    <li><b>POST /agent</b><span>event stream (SSE): teks, tool call, state</span></li>
+                    <li><b>MapAGUIServer</b><span>Microsoft Agent Framework · AIAgent</span></li>
+                    <li><b>Azure OpenAI</b><span>gpt-5-mini + tool server</span></li>
+                </ol>
+            </section>
+        </aside>
+    </div>
+</div>
+
+@code {
+    UIAgent _agent = default!;
+    readonly List<SessionInfo> _schedule = [];
+    SessionInfo? _now, _next;
+    Timer? _clock;
+
+    protected override void OnInitialized()
+    {
+        #region Fitur: klien AG-UI + UIAgent
+        // AGUIChatClient adalah IChatClient biasa; bedanya ia meneruskan percakapan ke endpoint AG-UI.
+        var http = HttpFactory.CreateClient();
+        IChatClient agui = new AGUIChatClient(new AGUIChatClientOptions(http, Nav.ToAbsoluteUri("agent").ToString()));
+
+        // UIAgent mengubah stream respons menjadi content block yang bisa dirender.
+        _agent = new UIAgent(agui, options =>
+        {
+            options.AddGeneratedToolBlocks();   // daftarkan AgendaBlock & SpeakerBlock (hasil source generator)
+            // Frontend tool: dideklarasikan klien, dikirim ke agent lewat AG-UI, dijalankan di UI.
+            options.RegisterUIAction(AIFunctionFactory.Create(AddToSchedule, "add_to_my_schedule"));
+            options.RegisterUIAction(AIFunctionFactory.Create(Desk.ReserveSeat, "reserve_seat"));
+        });
+        #endregion
+
+        UpdateBoard();
+        _clock = new Timer(_ => InvokeAsync(() => { UpdateBoard(); StateHasChanged(); }), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    }
+
+    #region Fitur: UI action (frontend tool)
+    [Description("Menyimpan satu sesi ke panel 'Jadwal saya' di layar user.")]
+    string AddToSchedule([Description("Id sesi, misalnya S7")] string sessionId)
+    {
+        var s = EventTools.GetAgenda().Sessions.FirstOrDefault(x => x.Id.Equals(sessionId, StringComparison.OrdinalIgnoreCase));
+        if (s is null) return $"Sesi {sessionId} tidak ditemukan.";
+        if (!_schedule.Contains(s)) _schedule.Add(s);
+        _schedule.Sort((a, b) => string.CompareOrdinal(a.Time, b.Time));
+        InvokeAsync(StateHasChanged);
+        return $"Sesi {s.Time} {s.Title} disimpan ke jadwal user.";
+    }
+    #endregion
+
+    void UpdateBoard()
+    {
+        var nowText = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).ToString("HH.mm");   // WIB
+        var all = EventTools.GetAgenda().Sessions;
+        _now = all.LastOrDefault(s => string.CompareOrdinal(s.Time, nowText) <= 0);
+        _next = all.FirstOrDefault(s => string.CompareOrdinal(s.Time, nowText) > 0);
+    }
+
+    public void Dispose() { _clock?.Dispose(); _agent.Dispose(); }
+}

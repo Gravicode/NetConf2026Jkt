@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:DecisionDemo"
+        x:Class="DecisionDemo.MainWindow"
+        x:DataType="local:MainWindow"
+        Title="Meja Keputusan · Microsoft Decision 1.1"
+        Width="1380" Height="880" MinWidth="1100" MinHeight="700"
+        Background="{StaticResource Fog}">
+
+  <Grid RowDefinitions="Auto,*" Margin="28,22,28,24">
+
+    <!-- ============ Header ============ -->
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+      <StackPanel>
+        <TextBlock Text="MICROSOFT-DECISION-1.1 · MICROSOFT FOUNDRY" Classes="eyebrow" />
+        <TextBlock Text="Meja Keputusan" FontSize="34" FontWeight="ExtraBold" LetterSpacing="-0.8" Margin="0,2,0,0" />
+        <TextBlock Text="Model yang tidak menulis jawaban. Ia memilih, menilai, dan memberi probabilitas yang bisa Anda beri ambang."
+                   Foreground="{StaticResource Muted}" FontSize="14" Margin="0,2,0,0" />
+      </StackPanel>
+      <Border Grid.Column="1" VerticalAlignment="Bottom" Background="{StaticResource Panel}" CornerRadius="3" Padding="14,8"
+              BorderBrush="{StaticResource Rule}" BorderThickness="1">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Ellipse Width="8" Height="8" Fill="{StaticResource Go}" VerticalAlignment="Center" />
+          <TextBlock x:Name="DeploymentText" FontFamily="{StaticResource Mono}" FontSize="12" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="290,*,460" ColumnSpacing="18">
+
+      <!-- ============ Kolom 1: daftar skenario ============ -->
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="SKENARIO" Classes="eyebrow" Margin="4,0,0,8" />
+        <ListBox x:Name="CaseList" Classes="cases" Background="Transparent" SelectionChanged="OnCaseChanged">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="local:UseCase">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Kind}" FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- ============ Kolom 2: input ============ -->
+      <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="4" Padding="26,22"
+              BorderBrush="{StaticResource Rule}" BorderThickness="1">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="KASUS" Classes="eyebrow" />
+            <TextBlock x:Name="CaseTitle" FontSize="24" FontWeight="ExtraBold" LetterSpacing="-0.4" />
+            <TextBlock x:Name="CaseWhy" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13.5" />
+          </StackPanel>
+
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*" Margin="0,16,0,0">
+            <Button x:Name="DecideButton" Classes="primary" Content="Putuskan" Click="OnDecide" HotKey="Ctrl+Enter" />
+            <TextBlock x:Name="RunInfo" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center"
+                       FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
+          </Grid>
+
+          <ScrollViewer>
+            <StackPanel Spacing="8">
+              <TextBlock x:Name="StateLabel" Text="STATE · TEKS ATAU JSON" Classes="eyebrow" />
+              <TextBox x:Name="StateBox" Classes="code" MinHeight="150" />
+
+              <StackPanel x:Name="PhotoPanel" Spacing="8" IsVisible="False" Margin="0,8,0,0">
+                <TextBlock Text="FOTO · DIKIRIM SEBAGAI ASET image:foto" Classes="eyebrow" />
+                <StackPanel x:Name="PhotoChoices" Orientation="Horizontal" Spacing="10" />
+              </StackPanel>
+
+              <Expander x:Name="QuestionsExpander" Header="Pertanyaan (JSON, boleh diedit)" Margin="0,10,0,0"
+                        HorizontalAlignment="Stretch">
+                <TextBox x:Name="QuestionsBox" Classes="code" MinHeight="220" />
+              </Expander>
+              <Expander Header="Request &amp; respons mentah" HorizontalAlignment="Stretch">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                  <TextBox x:Name="RequestJson" Classes="code" IsReadOnly="True" MinHeight="200" FontSize="11" />
+                  <TextBox x:Name="ResponseJson" Grid.Column="1" Classes="code" IsReadOnly="True" MinHeight="200" FontSize="11" />
+                </Grid>
+              </Expander>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- ============ Kolom 3: verdict ============ -->
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Text="VERDICT" Classes="eyebrow" Margin="4,0,0,8" />
+        <ScrollViewer>
+          <StackPanel x:Name="Results" Spacing="12" />
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</Window>

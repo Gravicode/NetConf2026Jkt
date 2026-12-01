@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <appSettings>
+    <!-- Model vision (harus bisa membaca gambar), dipakai provider "Vision model" dan fitur "Field (LLM)" -->
+    <add key="AzureOpenAI.Endpoint" value="https://NAMA-RESOURCE.openai.azure.com/openai/v1/" />
+    <add key="AzureOpenAI.ApiKey" value="ISI-API-KEY" />
+    <add key="AzureOpenAI.Model" value="gpt-5-mini" />
+  </appSettings>
+</configuration>

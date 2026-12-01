@@ -1,0 +1,82 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DocumentExtractionDemo.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <!-- "Meja lampu": meja slate gelap, dokumen terang di tengah, empat warna stabilo per jenis elemen -->
+    <SolidColorBrush x:Key="Desk" Color="#1B222C" />
+    <SolidColorBrush x:Key="Panel" Color="#232C38" />
+    <SolidColorBrush x:Key="Line" Color="#344152" />
+    <SolidColorBrush x:Key="Fg" Color="#E9EEF4" />
+    <SolidColorBrush x:Key="Muted" Color="#8C9AAD" />
+    <SolidColorBrush x:Key="MarkHeading" Color="#FF5FA2" />
+    <SolidColorBrush x:Key="MarkText" Color="#4CC9F0" />
+    <SolidColorBrush x:Key="MarkTable" Color="#A6E05A" />
+    <SolidColorBrush x:Key="MarkImage" Color="#FFB347" />
+    <FontFamily x:Key="Sans">avares://DocumentExtractionDemo/Assets/Fonts#IBM Plex Sans</FontFamily>
+    <FontFamily x:Key="Mono">avares://DocumentExtractionDemo/Assets/Fonts#IBM Plex Mono</FontFamily>
+    <FontFamily x:Key="Condensed">avares://DocumentExtractionDemo/Assets/Fonts#IBM Plex Sans Condensed</FontFamily>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource Sans}" />
+      <Setter Property="Foreground" Value="{StaticResource Fg}" />
+    </Style>
+    <Style Selector="TextBlock.eyebrow">
+      <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="LetterSpacing" Value="1.4" />
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+
+    <!-- Pemilih provider: tombol radio bergaya tab -->
+    <Style Selector="RadioButton.seg">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Background="Transparent" CornerRadius="3" Padding="14,8">
+            <ContentPresenter Content="{TemplateBinding Content}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked /template/ Border#bg">
+      <Setter Property="Background" Value="{StaticResource Fg}" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked">
+      <Setter Property="Foreground" Value="{StaticResource Desk}" />
+    </Style>
+
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{StaticResource MarkText}" />
+      <Setter Property="Foreground" Value="{StaticResource Desk}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <Style Selector="ListBox.files ListBoxItem">
+      <Setter Property="Padding" Value="14,11" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="ListBox.files ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Panel}" />
+    </Style>
+
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+  </Application.Styles>
+</Application>

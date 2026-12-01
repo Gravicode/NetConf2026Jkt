@@ -2,4 +2,7 @@
   <Project Path="AgentFrameworkHarness/AgentFrameworkHarness.csproj" />
   <Project Path="ExtensionsAIHarness/ExtensionsAIHarness.csproj" />
   <Project Path="SemanticKernelHarness/SemanticKernelHarness.csproj" />
+  <Project Path="AguiBlazorDemo/AguiBlazorDemo.csproj" />
+  <Project Path="DecisionDemo/DecisionDemo.csproj" />
+  <Project Path="DocumentExtractionDemo/DocumentExtractionDemo.csproj" />
 </Solution>
