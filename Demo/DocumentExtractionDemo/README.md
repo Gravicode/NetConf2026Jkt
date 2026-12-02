@@ -34,7 +34,7 @@ Tombol **Buka file…** menerima PDF/JPG/PNG Anda sendiri.
 - **Tabel**: render tabel, termasuk sel gabungan (row/col span).
 - **Markdown**: dokumen yang siap dipakai untuk RAG.
 - **Field (LLM)**: `GetResponseAsync<DocumentFields>` mengubah markdown menjadi field terstruktur (jenis dokumen, nomor, tanggal, total, …).
-- **Kode**: program C# yang setara dengan provider dan file yang sedang dipilih. Isinya pembuatan client, `ExtractAsync`, cara membaca elemen, dan `GetResponseAsync<T>`. Pada mode Otomatis, kelas middleware fallback ikut ditampilkan. Semua varian sudah dicek bisa dikompilasi dan jalan.
+- **Kode**: program C# yang setara dengan provider dan file yang sedang dipilih. Isinya pembuatan client, `ExtractAsync`, cara membaca elemen, dan `GetResponseAsync<T>`. Pada mode Otomatis, kelas middleware fallback ikut ditampilkan. Semua varian sudah dicek bisa dikompilasi; PdfPig pada faktur dan Otomatis pada surat scan juga sudah dijalankan.
 
 ![Tab Kode](docs/kode.png)
 

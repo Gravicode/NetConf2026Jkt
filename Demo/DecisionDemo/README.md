@@ -26,7 +26,7 @@ Toggle **Kasus | Kode C#** di kartu tengah mengganti input dengan program C# yan
 - cara membaca jawaban `choice`, `score`, dan `noul` (dengan ambang),
 - untuk ranking, `Task.WhenAll` atas semua item lalu diurutkan.
 
-Kode untuk ketujuh kasus sudah dicek: bisa dikompilasi dan memberi hasil yang sama dengan aplikasi ketika dijalankan terhadap API.
+Kode untuk ketujuh kasus sudah dicek bisa dikompilasi. Tiga di antaranya (routing tiket, klaim paket, ranking) juga sudah dijalankan terhadap API.
 
 ![Kode C#](docs/kode-csharp.png)
 

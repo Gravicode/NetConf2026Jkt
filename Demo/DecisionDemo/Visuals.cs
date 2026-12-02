@@ -30,6 +30,7 @@ public sealed class ScaleRuler : Control
     public string[] Levels { get; init; } = [];
     public double[] Probabilities { get; init; } = [];
     public double Score { get; init; }
+    public int Level { get; init; }   // level yang disorot
 
     protected override Size MeasureOverride(Size available) => new(available.Width, 156);
 
@@ -43,7 +44,7 @@ public sealed class ScaleRuler : Control
         for (int i = 0; i < n; i++)
         {
             double h = (baseY - top - 22) * Probabilities[i], bw = Math.Min(46, (w - 2 * pad) / n * 0.55);
-            g.FillRectangle(i == (int)Math.Round(Score) ? Ink.Text : Ink.Rule, new Rect(X(i) - bw / 2, baseY - h, bw, h));
+            g.FillRectangle(i == Level ? Ink.Text : Ink.Rule, new Rect(X(i) - bw / 2, baseY - h, bw, h));
             var pt = Ink.Label(Ink.Pct(Probabilities[i]), 10.5, Ink.Muted, Ink.Mono);
             g.DrawText(pt, new Point(X(i) - pt.Width / 2, baseY - h - 15));
         }

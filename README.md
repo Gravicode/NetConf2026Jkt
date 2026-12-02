@@ -18,6 +18,7 @@ Materi acara **.NET Conf 2026 Jakarta: The .NET 11 Launch**, bertema *"User, Int
 │   ├── NET Conf 2026 Jakarta - Opening MC.pptx
 │   ├── poster-*.png
 │   ├── xbanner-60x160cm.pdf / .png
+│   ├── demo/                                                ← screenshot semua aplikasi demo
 │   └── nametag/
 └── Demo/                                                    ← source code demo agent harness (C#)
 ```
@@ -47,6 +48,16 @@ Materi acara **.NET Conf 2026 Jakarta: The .NET 11 Launch**, bertema *"User, Int
 | `docs/nametag/nametag-speaker-*.png` | Name tag per pembicara, 9 × 13 cm (300 dpi) |
 | `docs/nametag/nametag-panitia-template.png` | Template name tag panitia, nama & divisi dikosongkan untuk ditulis tangan |
 | `docs/nametag/nametag-print-A4.pdf` | Semua name tag dalam lembar A4 (4 per halaman) dengan tanda potong. Cetak di skala 100%. |
+
+### Screenshot demo (`docs/demo/`)
+
+| Agent harness | Concierge (AG-UI) |
+|---|---|
+| ![Agent harness](docs/demo/harness-agent-framework.png) | ![Concierge](docs/demo/agui-tiket.png) |
+| **Meja Keputusan** | **Lab Ekstraksi** |
+| ![Meja Keputusan](docs/demo/decision-klaim-paket.png) | ![Lab Ekstraksi](docs/demo/extraction-faktur.png) |
+
+Galeri lengkap: [`docs/demo/README.md`](docs/demo/README.md)
 
 ### Demo agent harness (`Demo/`)
 

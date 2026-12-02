@@ -223,21 +223,20 @@ public partial class MainWindow : Window
         return Card(Eyebrow($"{a.Name} · choice"), Big(a.Choice ?? "-", Ink.Signal), bars);
     }
 
-    // score: label level teratas + penggaris dengan jarum
+    // score: label level terdekat dengan skor + penggaris dengan jarum
     static Control ScoreCard(Answer a)
     {
         var levels = a.Legend.OrderBy(x => int.Parse(x.Key)).Select(x => x.Value).ToArray();
         var probs = a.Legend.OrderBy(x => int.Parse(x.Key)).Select(x => a.Probabilities.GetValueOrDefault(x.Key)).ToArray();
-        var top = levels[Array.IndexOf(probs, probs.Max())];
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        head.Children.Add(Big(top));
+        head.Children.Add(Big(levels[a.Level]));
         head.Children.Add(new TextBlock
         {
             Text = $"skor {(a.Score ?? 0).ToString("0.00", Ink.Id)} dari {levels.Length - 1}", FontFamily = Ink.Mono.FontFamily, FontSize = 12,
             Foreground = Ink.Muted, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6),
         });
         return Card(Eyebrow($"{a.Name} · score"), head,
-            new ScaleRuler { Levels = levels, Probabilities = probs, Score = a.Score ?? 0 });
+            new ScaleRuler { Levels = levels, Probabilities = probs, Score = a.Score ?? 0, Level = a.Level });
     }
 
     // noul: probabilitas "ya" + ambang yang bisa digeser; verdict ikut berubah
@@ -261,11 +260,10 @@ public partial class MainWindow : Window
         return Card(Eyebrow($"{a.Name} · noul"), verdict, meter, slider, thresholdText);
     }
 
-    // ranking: posisi, teks item, skor & level teratas
+    // ranking: posisi, teks item, skor & level terdekat
     static Control RankRow(int rank, string item, Answer a)
     {
         var levels = a.Legend.OrderBy(x => int.Parse(x.Key)).ToList();
-        var topKey = a.Probabilities.MaxBy(x => x.Value).Key;
         double frac = (a.Score ?? 0) / Math.Max(1, levels.Count - 1);
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("44,*") };
@@ -278,7 +276,7 @@ public partial class MainWindow : Window
         body.Children.Add(bar);
         body.Children.Add(new TextBlock
         {
-            Text = $"skor {(a.Score ?? 0).ToString("0.00", Ink.Id)} dari {levels.Count - 1} · {a.Legend.GetValueOrDefault(topKey ?? "", "")}",
+            Text = $"skor {(a.Score ?? 0).ToString("0.00", Ink.Id)} dari {levels.Count - 1} · {levels[a.Level].Value}",
             FontFamily = Ink.Mono.FontFamily, FontSize = 11, Foreground = Ink.Muted,
         });
         grid.Children.Add(body);

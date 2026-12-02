@@ -16,7 +16,14 @@ public record Answer(
     double? Noul,                               // noul: probabilitas "benar" (0..1)
     double? Confidence,
     IReadOnlyDictionary<string, double> Probabilities,
-    IReadOnlyDictionary<string, string> Legend); // score: indeks level -> label
+    IReadOnlyDictionary<string, string> Legend) // score: indeks level -> label
+{
+    /// <summary>
+    /// score: indeks level terdekat dengan skor. Bukan level berprobabilitas tertinggi, karena
+    /// saat model ragu (probabilitas tersebar) level itu bisa jauh dari skor rata-ratanya.
+    /// </summary>
+    public int Level => Math.Clamp((int)Math.Round(Score ?? 0, MidpointRounding.AwayFromZero), 0, Math.Max(0, Legend.Count - 1));
+}
 
 public record DecisionResult(
     IReadOnlyList<Answer> Answers, int InputTokens, int OutputTokens, TimeSpan Elapsed, string RequestJson, string ResponseJson);

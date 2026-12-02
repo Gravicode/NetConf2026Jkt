@@ -9,6 +9,8 @@
 
 Semua API key ada di file lokal yang masuk `.gitignore` (`App.config`, `appsettings.Local.json`). Tiap project menyertakan file `*.example` sebagai contoh.
 
+Screenshot semua aplikasi: [`docs/demo`](../docs/demo/README.md).
+
 # Agent Harness
 
 Tiga console app C# dengan fitur yang **sama persis**, dibangun dengan tiga library berbeda supaya mudah dibandingkan:
